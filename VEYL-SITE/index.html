@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="VEYL — Independent market intelligence. Research, market structure and quantitative observation." />
+  <title>VEYL — Independent Market Intelligence</title>
+  <style>
+    /* ================================================================
+       VEYL — SINGLE-FILE INTERFACE
+       No framework, no CDN, no external assets, no tracking.
+       ================================================================ */
+
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --bg-soft: #090909;
+      --panel: #0b0b0b;
+      --panel-2: #101010;
+      --line: #202020;
+      --line-strong: #303030;
+      --text: #f0f0f0;
+      --muted: #929292;
+      --muted-2: #626262;
+      --white: #ffffff;
+      --positive: #d7d7d7;
+      --negative: #858585;
+      --accent: #c9c9c9;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --rail: 236px;
+      --topbar: 68px;
+      --radius: 2px;
+      --ease: 180ms ease;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--sans);
+      font-size: 13px;
+      letter-spacing: .005em;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { color: #050505; background: #e8e8e8; }
+    :focus-visible { outline: 1px solid #d5d5d5; outline-offset: 3px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060606; }
+    ::-webkit-scrollbar-thumb { background: #292929; border: 2px solid #060606; }
+
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 50;
+      height: var(--topbar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      background: rgba(5,5,5,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 210px; }
+    .brand-mark {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border: 1px solid #777; color: #fff; font: 16px var(--serif); transform: rotate(45deg);
+    }
+    .brand-mark span { transform: rotate(-45deg); }
+    .brand-name { font-size: 15px; letter-spacing: .27em; font-weight: 600; }
+    .brand-sub { margin-top: 3px; color: var(--muted-2); font: 9px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .topbar-center { display: flex; align-items: center; gap: 22px; color: var(--muted); font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .system-state { display: inline-flex; align-items: center; gap: 8px; color: #bdbdbd; }
+    .state-dot { width: 6px; height: 6px; border-radius: 50%; background: #d1d1d1; box-shadow: 0 0 0 3px #202020; }
+    .topbar-actions { display: flex; align-items: center; gap: 9px; }
+    .top-action {
+      border: 1px solid var(--line-strong); background: transparent; padding: 8px 11px;
+      color: #b8b8b8; font: 10px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer; transition: background var(--ease), color var(--ease), border var(--ease);
+    }
+    .top-action:hover { color: white; border-color: #777; background: #111; }
+    .clock { color: var(--muted-2); font: 10px var(--mono); min-width: 76px; text-align: right; }
+
+    .sidebar {
+      position: fixed; z-index: 40; top: var(--topbar); bottom: 0; left: 0;
+      width: var(--rail); padding: 27px 15px 20px; overflow-y: auto;
+      background: #070707; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+    }
+    .side-label { margin: 0 12px 12px; color: #555; font: 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    .nav-group { margin-bottom: 29px; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      margin: 2px 0; border: 1px solid transparent; background: transparent; color: #858585;
+      text-align: left; font-size: 12px; cursor: pointer; transition: all var(--ease);
+    }
+    .nav-item:hover { color: #eee; background: #101010; }
+    .nav-item.active { color: #fff; background: #111; border-color: #252525; }
+    .nav-icon { width: 15px; color: #777; text-align: center; font: 13px var(--mono); }
+    .nav-item.active .nav-icon { color: #fff; }
+    .nav-meta { margin-left: auto; color: #535353; font: 9px var(--mono); }
+    .side-bottom { margin-top: auto; }
+    .side-card { padding: 14px; border: 1px solid var(--line); background: #090909; }
+    .side-card-title { color: #aaa; font: 9px var(--mono); letter-spacing: .11em; text-transform: uppercase; }
+    .side-card p { margin: 9px 0 13px; color: #666; font-size: 11px; line-height: 1.65; }
+    .side-link { color: #ddd; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .07em; cursor: pointer; background: none; border: 0; padding: 0; }
+    .side-foot { margin: 16px 3px 0; display: flex; justify-content: space-between; color: #454545; font: 9px var(--mono); }
+
+    .main { margin-left: var(--rail); padding-top: var(--topbar); min-height: 100vh; }
+    .content { width: min(1540px, 100%); margin: 0 auto; padding: 34px 38px 70px; }
+    .page { display: none; animation: appear .22s ease both; }
+    .page.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow { color: #777; font: 9px var(--mono); letter-spacing: .19em; text-transform: uppercase; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 25px; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 23px; }
+    .page-heading h1 { margin: 9px 0 0; color: #f1f1f1; font: italic 36px/1.05 var(--serif); font-weight: 400; letter-spacing: -.035em; }
+    .page-heading p { max-width: 470px; margin: 10px 0 0; color: #777; font-size: 11px; line-height: 1.7; }
+    .heading-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .small-chip { border: 1px solid #2a2a2a; padding: 7px 9px; color: #8d8d8d; font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .small-chip strong { color: #d9d9d9; font-weight: 500; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 13px; }
+    .section-title h2 { margin: 0; color: #ddd; font: 12px var(--mono); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    .section-title span { color: #5e5e5e; font: 9px var(--mono); letter-spacing: .08em; }
+
+    .grid { display: grid; gap: 12px; }
+    .grid.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: minmax(0, 1.5fr) minmax(280px, .85fr); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #1b1b1b; }
+    .panel-head h3 { margin: 0; color: #bfbfbf; font: 10px var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .1em; }
+    .panel-head span { color: #555; font: 9px var(--mono); }
+    .panel-body { padding: 16px; }
+    .stat-card { min-height: 111px; padding: 16px; border: 1px solid var(--line); background: #090909; }
+    .stat-label { color: #777; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .stat-value { margin-top: 12px; color: #f0f0f0; font: 25px var(--serif); letter-spacing: -.025em; }
+    .stat-detail { margin-top: 7px; color: #656565; font: 9px var(--mono); }
+    .stat-detail b { color: #c4c4c4; font-weight: 500; }
+
+    .market-overview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+    .chart-panel { min-height: 330px; }
+    .chart-toolbar { display: flex; align-items: center; gap: 5px; }
+    .chart-period { border: 0; background: transparent; color: #666; padding: 5px 7px; cursor: pointer; font: 9px var(--mono); }
+    .chart-period.active, .chart-period:hover { color: #fff; background: #1b1b1b; }
+    .chart-wrap { position: relative; height: 239px; padding: 13px 15px 4px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .chart-legend { display: flex; justify-content: space-between; padding: 0 16px 14px; color: #555; font: 9px var(--mono); }
+    .market-summary { padding: 16px; }
+    .summary-symbol { color: #6f6f6f; font: 9px var(--mono); letter-spacing: .1em; }
+    .summary-price { margin-top: 8px; font: 29px var(--serif); color: #eee; }
+    .summary-change { color: #aaa; margin-top: 3px; font: 10px var(--mono); }
+    .summary-rule { height: 1px; background: #222; margin: 16px 0; }
+    .data-pair { display: flex; justify-content: space-between; gap: 12px; margin: 11px 0; color: #656565; font: 10px var(--mono); }
+    .data-pair strong { color: #ccc; font-weight: 400; text-align: right; }
+    .text-link { border: 0; background: none; color: #d4d4d4; padding: 0; cursor: pointer; font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .text-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th { padding: 11px 14px; color: #606060; background: #090909; border-bottom: 1px solid #222; text-align: left; font: 9px var(--mono); font-weight: 400; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
+    td { padding: 13px 14px; border-bottom: 1px solid #171717; color: #aaa; font: 11px var(--mono); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #101010; }
+    .asset-cell { display: flex; align-items: center; gap: 10px; }
+    .asset-badge { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid #333; color: #ddd; font: 9px var(--mono); }
+    .asset-name { color: #e3e3e3; font: 11px var(--sans); }
+    .asset-sub { margin-top: 3px; color: #575757; font: 9px var(--mono); }
+    .positive { color: #d6d6d6 !important; }
+    .negative { color: #777 !important; }
+    .muted { color: #676767; }
+    .table-action { border: 1px solid #292929; background: transparent; padding: 5px 8px; color: #aaa; cursor: pointer; font: 9px var(--mono); }
+    .table-action:hover { border-color: #777; color: white; }
+    .watch-star { padding: 3px 5px; color: #595959; border: 0; background: transparent; cursor: pointer; font-size: 15px; }
+    .watch-star.saved { color: #eee; }
+
+    .feed-list { display: flex; flex-direction: column; }
+    .feed-item { display: grid; grid-template-columns: 61px 1fr; gap: 13px; padding: 14px 0; border-bottom: 1px solid #1b1b1b; }
+    .feed-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .feed-time { color: #555; font: 9px var(--mono); padding-top: 2px; }
+    .feed-type { color: #bdbdbd; font: 9px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .feed-copy { margin-top: 5px; color: #757575; font-size: 11px; line-height: 1.6; }
+    .feed-copy strong { color: #cfcfcf; font-weight: 500; }
+
+    .callout { padding: 17px 18px; border: 1px solid #2a2a2a; background: #0a0a0a; }
+    .callout-label { color: #777; font: 9px var(--mono); text-transform: uppercase; letter-spacing: .13em; }
+    .callout p { color: #aaa; margin: 10px 0 0; font: 14px/1.55 var(--serif); }
+    .callout small { display: block; color: #5d5d5d; margin-top: 9px; font: 9px var(--mono); }
+
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .field, .select-field { height: 34px; min-width: 0; background: #090909; border: 1px solid #292929; color: #ddd; padding: 0 10px; outline: none; font: 10px var(--mono); }
+    .field { width: 220px; }
+    .field::placeholder { color: #555; }
+    .select-field { cursor: pointer; }
+    .button { border: 1px solid #383838; background: #111; color: #ddd; padding: 9px 12px; cursor: pointer; font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; transition: all var(--ease); }
+    .button:hover { background: #e8e8e8; border-color: #e8e8e8; color: #050505; }
+    .button.ghost { background: transparent; color: #909090; border-color: #292929; }
+    .button.ghost:hover { background: #151515; color: #fff; border-color: #777; }
+    .button:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* Markets */
+    .market-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px; }
+    .market-note { color: #555; font: 9px var(--mono); }
+    .market-layout { display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 12px; }
+    .detail-list { padding: 5px 16px 14px; }
+    .detail-row { padding: 11px 0; border-bottom: 1px solid #1b1b1b; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .detail-row:last-child { border: 0; }
+    .detail-row span { color: #666; font: 10px var(--mono); }
+    .detail-row b { color: #cfcfcf; font: 10px var(--mono); font-weight: 400; }
+
+    /* Research */
+    .research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .research-card { padding: 19px; min-height: 200px; display: flex; flex-direction: column; }
+    .research-card .number { color: #565656; font: 10px var(--mono); }
+    .research-card h3 { margin: 24px 0 9px; color: #e7e7e7; font: italic 22px var(--serif); font-weight: 400; }
+    .research-card p { margin: 0; color: #777; max-width: 500px; line-height: 1.75; font-size: 11px; }
+    .research-card .card-foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; color: #555; font: 9px var(--mono); }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, .55fr); gap: 12px; margin-top: 12px; }
+    .article-copy { padding: 22px; }
+    .article-copy h2 { margin: 8px 0 18px; color: #eee; font: italic 28px/1.15 var(--serif); font-weight: 400; }
+    .article-copy h4 { margin: 23px 0 8px; color: #cfcfcf; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .article-copy p { margin: 0 0 11px; color: #828282; font-size: 11px; line-height: 1.85; }
+    .article-copy blockquote { margin: 18px 0; padding: 3px 0 3px 15px; border-left: 1px solid #777; color: #c1c1c1; font: italic 17px/1.5 var(--serif); }
+    .method-item { padding: 15px 0; border-bottom: 1px solid #1e1e1e; }
+    .method-item:last-child { border: 0; }
+    .method-item b { color: #d0d0d0; font: 10px var(--mono); font-weight: 400; }
+    .method-item p { color: #6e6e6e; margin: 7px 0 0; font-size: 10px; line-height: 1.7; }
+
+    /* Signals */
+    .signal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .signal-card { padding: 17px; }
+    .signal-top { display: flex; justify-content: space-between; align-items: center; }
+    .signal-kind { color: #a7a7a7; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .signal-score { color: #eee; font: 22px var(--serif); }
+    .signal-card h3 { margin: 19px 0 6px; color: #e6e6e6; font: 17px var(--serif); font-weight: 400; }
+    .signal-card p { min-height: 50px; color: #777; font-size: 10px; line-height: 1.7; }
+    .signal-meter { height: 2px; margin: 14px 0 10px; background: #252525; }
+    .signal-meter span { display: block; height: 100%; background: #bcbcbc; }
+    .signal-meta { display: flex; justify-content: space-between; color: #575757; font: 9px var(--mono); }
+    .notice { margin-top: 13px; padding: 12px 14px; background: #0a0a0a; border: 1px solid #242424; color: #777; font-size: 10px; line-height: 1.7; }
+
+    /* Terminal */
+    .terminal-window { border: 1px solid #282828; background: #070707; }
+    .terminal-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #222; color: #777; font: 9px var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .terminal-dots { display: flex; gap: 5px; }
+    .terminal-dots i { width: 6px; height: 6px; display: block; background: #555; }
+    .terminal-output { height: 360px; overflow: auto; padding: 17px; color: #929292; font: 11px/1.8 var(--mono); }
+    .terminal-line { white-space: pre-wrap; word-break: break-word; }
+    .terminal-line.command { color: #e0e0e0; }
+    .terminal-line.info { color: #777; }
+    .terminal-line.error { color: #aaa; }
+    .terminal-input-row { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-top: 1px solid #202020; }
+    .terminal-prompt { color: #d0d0d0; font: 11px var(--mono); }
+    .terminal-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: white; font: 11px var(--mono); }
+    .terminal-input::placeholder { color: #484848; }
+    .command-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .command-help { padding: 11px 12px; border: 1px solid #202020; background: #090909; }
+    .command-help code { color: #d5d5d5; font: 10px var(--mono); }
+    .command-help p { margin: 5px 0 0; color: #666; font-size: 10px; line-height: 1.5; }
+
+    /* Methodology / about */
+    .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .principle { padding: 18px; min-height: 155px; }
+    .principle .idx { color: #595959; font: 10px var(--mono); }
+    .principle h3 { margin: 23px 0 8px; color: #e4e4e4; font: italic 19px var(--serif); font-weight: 400; }
+    .principle p { margin: 0; color: #737373; font-size: 10px; line-height: 1.75; }
+    .timeline { border-left: 1px solid #303030; margin: 5px 0 0 5px; padding-left: 20px; }
+    .timeline-item { position: relative; padding: 0 0 24px; }
+    .timeline-item:before { content: ""; position: absolute; width: 5px; height: 5px; left: -23px; top: 4px; background: #bcbcbc; }
+    .timeline-item b { color: #c7c7c7; font: 10px var(--mono); font-weight: 400; }
+    .timeline-item p { margin: 6px 0 0; color: #777; font-size: 10px; line-height: 1.65; }
+
+    .footer { margin-top: 55px; border-top: 1px solid #1d1d1d; padding-top: 17px; display: flex; justify-content: space-between; gap: 20px; color: #4e4e4e; font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .toast { position: fixed; z-index: 100; right: 24px; bottom: 22px; max-width: 320px; padding: 12px 15px; background: #ededed; color: #080808; border: 1px solid white; font: 10px var(--mono); opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-menu { display: none; }
+    .empty-state { padding: 30px; text-align: center; color: #666; font: 10px var(--mono); }
+
+    @media (max-width: 1120px) {
+      :root { --rail: 205px; }
+      .content { padding: 30px 24px 55px; }
+      .grid.stats { grid-template-columns: repeat(2, 1fr); }
+      .market-overview { grid-template-columns: minmax(0, 1fr) 260px; }
+      .signal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      :root { --rail: 0px; --topbar: 62px; }
+      .topbar { padding: 0 16px; }
+      .topbar-center { display: none; }
+      .brand-lockup { min-width: 0; }
+      .brand-sub { display: none; }
+      .sidebar { width: 255px; transform: translateX(-100%); transition: transform .22s ease; box-shadow: 20px 0 50px rgba(0,0,0,.4); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { display: inline-flex; }
+      .main { margin-left: 0; }
+      .content { padding: 25px 17px 45px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .heading-right { justify-content: flex-start; }
+      .market-overview, .market-layout, .grid.two, .article-layout { grid-template-columns: 1fr; }
+      .grid.three, .principle-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 560px) {
+      .topbar-actions .top-action:not(.mobile-menu) { display: none; }
+      .clock { min-width: 65px; }
+      .page-heading h1 { font-size: 31px; }
+      .grid.stats, .grid.three, .research-grid, .signal-grid, .principle-grid, .command-list { grid-template-columns: 1fr; }
+      .market-controls { align-items: flex-start; flex-direction: column; }
+      .field { width: 100%; }
+      .toolbar { width: 100%; }
+      .toolbar .field { flex: 1; }
+      .footer { flex-direction: column; }
+      .chart-wrap { height: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <button class="top-action mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button>
+        <div class="brand-mark" aria-hidden="true"><span>V</span></div>
+        <div>
+          <div class="brand-name">VEYL</div>
+          <div class="brand-sub">Independent market intelligence</div>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <span class="system-state"><i class="state-dot"></i> Interface opérationnelle</span>
+        <span>Terminal / 01</span>
+        <span>Europe · UTC+1</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="top-action" id="refreshAll">Actualiser l'interface</button>
+        <button class="top-action" id="aboutTop">À propos</button>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-group">
+        <div class="side-label">Workspace</div>
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span> Vue générale <span class="nav-meta">01</span></button>
+        <button class="nav-item" data-page="markets"><span class="nav-icon">◫</span> Marchés <span class="nav-meta">02</span></button>
+        <button class="nav-item" data-page="watchlist"><span class="nav-icon">☆</span> Watchlist <span class="nav-meta" id="watchCount">00</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="side-label">Intelligence</div>
+        <button class="nav-item" data-page="research"><span class="nav-icon">⌕</span> Recherche <span class="nav-meta">04</span></button>
+        <button class="nav-item" data-page="signals"><span class="nav-icon">⌁</span> Observations <span class="nav-meta">05</span></button>
+        <button class="nav-item" data-page="methodology"><span class="nav-icon">∴</span> Méthodologie <span class="nav-meta">06</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="side-label">Tools</div>
+        <button class="nav-item" data-page="terminal"><span class="nav-icon">&gt;_</span> Terminal <span class="nav-meta">07</span></button>
+        <button class="nav-item" data-page="about"><span class="nav-icon">↗</span> VEYL <span class="nav-meta">08</span></button>
+      </div>
+      <div class="side-bottom">
+        <div class="side-card">
+          <div class="side-card-title">Research note / 001</div>
+          <p>Un signal n'est pas une certitude. La donnée doit toujours être replacée dans son contexte.</p>
+          <button class="side-link" data-goto="methodology">Lire les principes ↗</button>
+        </div>
+        <div class="side-foot"><span>VEYL © 2026</span><span>V. 1.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <!-- =========================================================
+             PAGE 01 — OVERVIEW
+             ========================================================= -->
+        <section class="page active" id="page-overview">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">VEYL / Workspace / 01</div>
+              <h1>Market overview.</h1>
+              <p>Une lecture synthétique des marchés numériques. Observer la structure, confronter les signaux et conserver une trace claire des hypothèses.</p>
+            </div>
+            <div class="heading-right">
+              <span class="small-chip">Mode <strong>Démo locale</strong></span>
+              <span class="small-chip">Univers <strong>Crypto / FX</strong></span>
+              <span class="small-chip">Horodatage <strong id="dateLabel">—</strong></span>
+            </div>
+          </div>
+
+          <div class="grid stats">
+            <div class="stat-card"><div class="stat-label">Actifs suivis</div><div class="stat-value" id="statAssets">08</div><div class="stat-detail">Univers de démonstration</div></div>
+            <div class="stat-card"><div class="stat-label">Biais agrégé</div><div class="stat-value" id="statBias">Neutre</div><div class="stat-detail">Lecture indicative, non prédictive</div></div>
+            <div class="stat-card"><div class="stat-label">Volatilité médiane</div><div class="stat-value" id="statVol">Modérée</div><div class="stat-detail">Échelle illustrative <b>20D</b></div></div>
+            <div class="stat-card"><div class="stat-label">Dernière actualisation</div><div class="stat-value" id="statUpdated">—</div><div class="stat-detail">Simulation côté navigateur</div></div>
+          </div>
+
+          <div class="section-title"><h2>Structure du marché</h2><span>01 / SYNTHÈSE</span></div>
+          <div class="market-overview">
+            <div class="panel chart-panel">
+              <div class="panel-head"><h3>Indice de référence · BTC / USD</h3><div class="chart-toolbar"><button class="chart-period active" data-period="1D">1D</button><button class="chart-period" data-period="1W">1W</button><button class="chart-period" data-period="1M">1M</button><button class="chart-period" data-period="3M">3M</button></div></div>
+              <div class="chart-wrap"><canvas id="mainChart" aria-label="Graphique de démonstration BTC USD"></canvas></div>
+              <div class="chart-legend"><span>INDICE NORMALISÉ · DONNÉES FICTIVES</span><span id="chartRange">PÉRIODE : 1D</span></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Snapshot / BTC</h3><span>DEMO</span></div>
+              <div class="market-summary">
+                <div class="summary-symbol">BTC · BITCOIN / USD</div>
+                <div class="summary-price" id="btcPrice">$67,420.00</div>
+                <div class="summary-change" id="btcChange">+0.84% · variation simulée</div>
+                <div class="summary-rule"></div>
+                <div class="data-pair"><span>Range intraday</span><strong>$66,810 — $68,090</strong></div>
+                <div class="data-pair"><span>Volatilité 20D</span><strong>Modérée</strong></div>
+                <div class="data-pair"><span>Structure</span><strong>Consolidation</strong></div>
+                <div class="data-pair"><span>Confiance</span><strong>Non calculée</strong></div>
+                <div class="summary-rule"></div>
+                <button class="text-link" data-goto="markets">Explorer l'univers suivi ↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title"><h2>Univers suivi</h2><span>08 INSTRUMENTS · VALEURS DE DÉMONSTRATION</span></div>
+          <div class="panel">
+            <div class="table-wrap"><table id="overviewTable">
+              <thead><tr><th>Instrument</th><th>Dernier prix</th><th>Variation</th><th>Volatilité</th><th>Structure</th><th>Watch</th></tr></thead>
+              <tbody id="overviewRows"></tbody>
+            </table></div>
+          </div>
+
+          <div class="section-title"><h2>Journal d'observation</h2><span>ENTRÉES LOCALES / GÉNÉRÉES</span></div>
+          <div class="grid two">
+            <div class="panel"><div class="panel-head"><h3>Événements récents</h3><span id="feedCount">04 ENTRÉES</span></div><div class="panel-body"><div class="feed-list" id="activityFeed"></div></div></div>
+            <div class="callout"><div class="callout-label">Research principle / 01</div><p>« La qualité d'une lecture dépend moins du nombre d'indicateurs que de la cohérence entre les données, l'horizon et l'hypothèse. »</p><small>VEYL · NOTE DE MÉTHODE · 2026</small></div>
+          </div>
+          <div class="footer"><span>VEYL — Independent market intelligence</span><span>Données de démonstration · Aucune connexion externe</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 02 — MARKETS
+             ========================================================= -->
+        <section class="page" id="page-markets">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Data / 02</div><h1>Markets.</h1><p>Un univers restreint d'instruments pour examiner les variations, la volatilité relative et les régimes de marché.</p></div><div class="heading-right"><span class="small-chip">Source <strong>Simulation locale</strong></span><span class="small-chip">Couverture <strong>Crypto + FX</strong></span></div></div>
+          <div class="market-controls"><div class="toolbar"><input class="field" id="marketSearch" type="search" placeholder="Rechercher un actif…" autocomplete="off" /><select class="select-field" id="marketClass"><option value="all">Toutes catégories</option><option value="Crypto">Crypto</option><option value="FX">Forex</option></select><select class="select-field" id="marketSort"><option value="rank">Tri : univers</option><option value="change">Tri : variation</option><option value="vol">Tri : volatilité</option><option value="name">Tri : nom</option></select></div><span class="market-note" id="marketResultCount">08 instruments</span></div>
+          <div class="market-layout">
+            <div class="panel"><div class="panel-head"><h3>Market universe</h3><span>LOCAL SAMPLE / 08</span></div><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Prix indicatif</th><th>Variation</th><th>Vol. relative</th><th>Régime</th><th>Suivi</th></tr></thead><tbody id="marketRows"></tbody></table></div></div>
+            <div class="panel"><div class="panel-head"><h3>Selected instrument</h3><span id="selectedTicker">BTCUSD</span></div><div class="panel-body"><div class="summary-symbol" id="selectedName">BTC / USD</div><div class="summary-price" id="selectedPrice">$67,420.00</div><div class="summary-change" id="selectedChange">+0.84%</div></div><div class="detail-list"><div class="detail-row"><span>Catégorie</span><b id="selectedClass">Crypto</b></div><div class="detail-row"><span>Volatilité</span><b id="selectedVol">Modérée</b></div><div class="detail-row"><span>Structure</span><b id="selectedStructure">Consolidation</b></div><div class="detail-row"><span>Observation</span><b id="selectedObservation">Range court terme</b></div><div class="detail-row"><span>Statut data</span><b>Échantillon fictif</b></div></div><div class="panel-body"><button class="button" id="selectedWatch">Ajouter à la watchlist</button></div></div>
+          </div>
+          <div class="notice">Les prix affichés servent uniquement à tester l'interface. Ils ne représentent pas des cotations actuelles et ne doivent pas être utilisés pour prendre une décision financière.</div>
+          <div class="footer"><span>Market data / local mock dataset</span><span>Pas de flux marché branché</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 03 — WATCHLIST
+             ========================================================= -->
+        <section class="page" id="page-watchlist">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Workspace / 03</div><h1>Watchlist.</h1><p>Une sélection personnelle d'instruments. Les éléments ajoutés restent enregistrés dans le navigateur pendant la session.</p></div><div class="heading-right"><span class="small-chip">Éléments <strong id="watchTotal">00</strong></span></div></div>
+          <div class="panel"><div class="panel-head"><h3>Instruments suivis</h3><button class="text-link" id="clearWatch">Vider la sélection</button></div><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Prix indicatif</th><th>Variation</th><th>Catégorie</th><th>Régime</th><th>Action</th></tr></thead><tbody id="watchRows"></tbody></table></div><div class="empty-state" id="watchEmpty">Aucun instrument enregistré. Ajoutez un actif depuis Marchés ou la Vue générale.</div></div>
+          <div class="section-title"><h2>Cadre d'utilisation</h2><span>WATCHLIST / NOTES</span></div><div class="grid three"><div class="panel principle"><div class="idx">A / 01</div><h3>Prioriser</h3><p>Conserver une liste courte et motivée plutôt que suivre un univers trop large sans objectif défini.</p></div><div class="panel principle"><div class="idx">A / 02</div><h3>Documenter</h3><p>Associer à chaque observation un horizon, une hypothèse et les éléments qui pourraient l'invalider.</p></div><div class="panel principle"><div class="idx">A / 03</div><h3>Réviser</h3><p>Retirer les actifs qui ne correspondent plus au périmètre de recherche ou à la question étudiée.</p></div></div>
+          <div class="footer"><span>Personal workspace</span><span>Stockage de session uniquement</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 04 — RESEARCH
+             ========================================================= -->
+        <section class="page" id="page-research">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Intelligence / 04</div><h1>Research desk.</h1><p>Des notes de recherche structurées autour de la microstructure, des régimes de volatilité et de la robustesse des indicateurs.</p></div><div class="heading-right"><span class="small-chip">Bibliothèque <strong>04 notes</strong></span><span class="small-chip">Format <strong>Éducatif</strong></span></div></div>
+          <div class="research-grid">
+            <article class="panel research-card"><div class="number">RESEARCH NOTE / 001</div><h3>Market structure</h3><p>Identifier les zones de prix où l'activité s'est concentrée, distinguer tendance, range et transition, puis confronter cette lecture à plusieurs horizons.</p><div class="card-foot"><span>STRUCTURE · PRICE ACTION</span><button class="text-link" data-article="structure">Ouvrir la note ↗</button></div></article>
+            <article class="panel research-card"><div class="number">RESEARCH NOTE / 002</div><h3>Volatility regimes</h3><p>Lire la volatilité comme un régime évolutif. Une amplitude inhabituelle ne constitue pas, à elle seule, une information directionnelle.</p><div class="card-foot"><span>RISK · DISTRIBUTION</span><button class="text-link" data-article="volatility">Ouvrir la note ↗</button></div></article>
+            <article class="panel research-card"><div class="number">RESEARCH NOTE / 003</div><h3>Signal quality</h3><p>Évaluer la stabilité d'un indicateur selon l'horizon, la fréquence d'échantillonnage et les conditions de marché dans lesquelles il est observé.</p><div class="card-foot"><span>QUANT · VALIDATION</span><button class="text-link" data-article="signals">Ouvrir la note ↗</button></div></article>
+            <article class="panel research-card"><div class="number">RESEARCH NOTE / 004</div><h3>Data integrity</h3><p>La qualité des conclusions ne peut pas dépasser celle des données : provenance, trous de série, doublons, horodatage et biais de sélection.</p><div class="card-foot"><span>DATA · METHODOLOGY</span><button class="text-link" data-article="data">Ouvrir la note ↗</button></div></article>
+          </div>
+          <div class="article-layout"><div class="panel article-copy" id="articleMain"><div class="eyebrow">SELECTED RESEARCH / 001</div><h2 id="articleTitle">La structure avant le signal.</h2><div id="articleBody"><p>Un indicateur technique transforme une série de données en une représentation simplifiée. Il ne remplace ni l'observation du contexte ni la formulation d'une hypothèse testable.</p><h4>01 — Décrire le régime</h4><p>Avant d'interpréter un croisement de moyennes mobiles ou une divergence de momentum, il est utile de qualifier le régime observé. Un marché directionnel, un marché en range et une phase de transition ne produisent pas les mêmes propriétés statistiques.</p><blockquote>Un même signal peut avoir des significations différentes selon le régime dans lequel il apparaît.</blockquote><h4>02 — Définir l'invalidation</h4><p>Une lecture robuste doit préciser ce qui la rendrait fausse. Cette étape permet de distinguer une analyse falsifiable d'un récit construit après l'évolution du prix.</p></div></div><div class="panel"><div class="panel-head"><h3>Research index</h3><span>INDEX / 04</span></div><div class="panel-body"><div class="method-item"><b>01 / Market structure</b><p>Régimes, niveaux, range et tendance.</p></div><div class="method-item"><b>02 / Volatility regimes</b><p>Amplitude, dispersion et contraction.</p></div><div class="method-item"><b>03 / Signal quality</b><p>Stabilité, test et robustesse.</p></div><div class="method-item"><b>04 / Data integrity</b><p>Provenance, fréquence et nettoyage.</p></div></div></div></div>
+          <div class="footer"><span>Research desk / internal notes</span><span>Contenu pédagogique fictif</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 05 — SIGNALS
+             ========================================================= -->
+        <section class="page" id="page-signals">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Intelligence / 05</div><h1>Observations.</h1><p>Des états descriptifs construits à partir d'un jeu de données fictif. Il s'agit d'exemples d'interprétation, pas d'ordres ni de recommandations.</p></div><div class="heading-right"><span class="small-chip">Moteur <strong>Non connecté</strong></span><span class="small-chip">État <strong>Expérimental</strong></span></div></div>
+          <div class="signal-grid" id="signalGrid">
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Momentum · BTC</span><span class="signal-score">62</span></div><h3>Momentum modéré</h3><p>Exemple d'un momentum positif, mais sans confirmation suffisante pour qualifier une impulsion durable.</p><div class="signal-meter"><span style="width:62%"></span></div><div class="signal-meta"><span>FORCE ILLUSTRATIVE</span><span>62 / 100</span></div></div>
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Volatility · ETH</span><span class="signal-score">48</span></div><h3>Dispersion contenue</h3><p>Exemple de volatilité intermédiaire. Une contraction peut précéder plusieurs types de sortie, sans en déterminer le sens.</p><div class="signal-meter"><span style="width:48%"></span></div><div class="signal-meta"><span>FORCE ILLUSTRATIVE</span><span>48 / 100</span></div></div>
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Trend · EUR/USD</span><span class="signal-score">54</span></div><h3>Structure indécise</h3><p>Exemple d'un marché sans direction nette. Les signaux de tendance peuvent se dégrader dans un environnement latéral.</p><div class="signal-meter"><span style="width:54%"></span></div><div class="signal-meta"><span>FORCE ILLUSTRATIVE</span><span>54 / 100</span></div></div>
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Range · SOL</span><span class="signal-score">71</span></div><h3>Compression visible</h3><p>Exemple d'une amplitude récente plus faible que sa référence. La confirmation nécessite des données réelles et un protocole défini.</p><div class="signal-meter"><span style="width:71%"></span></div><div class="signal-meta"><span>FORCE ILLUSTRATIVE</span><span>71 / 100</span></div></div>
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Correlation · BTC / ETH</span><span class="signal-score">83</span></div><h3>Co-mouvement élevé</h3><p>Exemple d'une corrélation élevée sur une fenêtre donnée. La corrélation n'implique ni causalité ni stabilité future.</p><div class="signal-meter"><span style="width:83%"></span></div><div class="signal-meta"><span>FORCE ILLUSTRATIVE</span><span>83 / 100</span></div></div>
+            <div class="panel signal-card"><div class="signal-top"><span class="signal-kind">Data quality · Sample</span><span class="signal-score">—</span></div><h3>Validation indisponible</h3><p>Aucun flux de données externe n'est branché. Les mesures de qualité ne peuvent pas être évaluées dans cette démonstration.</p><div class="signal-meter"><span style="width:0%"></span></div><div class="signal-meta"><span>STATUT</span><span>NON CALCULÉ</span></div></div>
+          </div>
+          <div class="notice"><strong>Lecture responsable.</strong> Les scores présentés sont décoratifs et ne sont calculés à partir d'aucune donnée de marché réelle. Ils ne doivent pas être utilisés pour acheter, vendre ou évaluer un actif.</div>
+          <div class="footer"><span>Observation layer / prototype</span><span>Pas de génération d'ordres</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 06 — METHODOLOGY
+             ========================================================= -->
+        <section class="page" id="page-methodology">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Framework / 06</div><h1>Methodology.</h1><p>Une discipline de recherche fondée sur la traçabilité, la validation hors échantillon et la séparation entre observation et décision.</p></div><div class="heading-right"><span class="small-chip">Framework <strong>01.0</strong></span><span class="small-chip">Principes <strong>06</strong></span></div></div>
+          <div class="principle-grid">
+            <div class="panel principle"><div class="idx">01 / DATA</div><h3>Provenance</h3><p>Chaque série doit être associée à une source, une fréquence, un fuseau horaire et une règle de mise à jour documentés.</p></div>
+            <div class="panel principle"><div class="idx">02 / CONTEXT</div><h3>Contexte</h3><p>Un indicateur n'est interprétable qu'en relation avec l'horizon étudié, le régime de marché et les limites de l'échantillon.</p></div>
+            <div class="panel principle"><div class="idx">03 / HYPOTHESIS</div><h3>Hypothèse</h3><p>Une proposition analytique doit pouvoir être formulée clairement, mesurée et invalidée à partir de critères préétablis.</p></div>
+            <div class="panel principle"><div class="idx">04 / VALIDATION</div><h3>Validation</h3><p>Les résultats doivent être confrontés à des périodes non utilisées pour construire le modèle et à plusieurs conditions de marché.</p></div>
+            <div class="panel principle"><div class="idx">05 / COSTS</div><h3>Friction</h3><p>Spread, frais, glissement et contraintes d'exécution peuvent modifier profondément les résultats théoriques d'une stratégie.</p></div>
+            <div class="panel principle"><div class="idx">06 / REVIEW</div><h3>Révision</h3><p>Les limites, les échecs et les changements de méthode doivent être conservés afin d'éviter les conclusions réécrites a posteriori.</p></div>
+          </div>
+          <div class="section-title"><h2>Research protocol</h2><span>SEQUENCE / 05 ÉTAPES</span></div>
+          <div class="grid two"><div class="panel"><div class="panel-head"><h3>Cycle de recherche</h3><span>PROCESS</span></div><div class="panel-body"><div class="timeline"><div class="timeline-item"><b>01 — Définir la question</b><p>Préciser l'actif, l'horizon, la variable étudiée et la raison de l'analyse.</p></div><div class="timeline-item"><b>02 — Qualifier les données</b><p>Vérifier la continuité, les valeurs manquantes, les doublons, la granularité et les horodatages.</p></div><div class="timeline-item"><b>03 — Construire une mesure</b><p>Décrire le calcul, les paramètres, les hypothèses et les limites de l'indicateur.</p></div><div class="timeline-item"><b>04 — Tester hors échantillon</b><p>Évaluer la stabilité sur des périodes séparées et sans information future.</p></div><div class="timeline-item"><b>05 — Documenter le résultat</b><p>Conserver le protocole, les résultats négatifs, l'incertitude et les conditions d'invalidation.</p></div></div></div></div><div class="panel"><div class="panel-head"><h3>Checklist de validation</h3><span>LOCAL CHECKLIST</span></div><div class="panel-body" id="methodChecklist"><label class="detail-row"><span>Source de données vérifiée</span><input type="checkbox" /></label><label class="detail-row"><span>Fuseau horaire explicite</span><input type="checkbox" /></label><label class="detail-row"><span>Biais de look-ahead contrôlé</span><input type="checkbox" /></label><label class="detail-row"><span>Train / test séparés</span><input type="checkbox" /></label><label class="detail-row"><span>Coûts de transaction intégrés</span><input type="checkbox" /></label><label class="detail-row"><span>Résultats reproductibles</span><input type="checkbox" /></label><p class="muted" style="font-size:10px;line-height:1.7;margin:15px 0 0">Cette liste est une aide de travail locale. Les cases ne valident aucun système automatiquement.</p></div></div></div>
+          <div class="footer"><span>Methodology / research standards</span><span>Document de référence</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 07 — TERMINAL
+             ========================================================= -->
+        <section class="page" id="page-terminal">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Tools / 07</div><h1>Terminal.</h1><p>Un terminal local de démonstration pour explorer les commandes disponibles et consulter l'état du prototype.</p></div><div class="heading-right"><span class="small-chip">Session <strong>Locale</strong></span><span class="small-chip">Shell <strong>VEYL / MOCK</strong></span></div></div>
+          <div class="grid two"><div class="terminal-window"><div class="terminal-head"><span>Veyl shell / local workspace</span><span class="terminal-dots"><i></i><i></i><i></i></span></div><div class="terminal-output" id="terminalOutput" aria-live="polite"><div class="terminal-line info">VEYL TERMINAL [version 1.0.0]</div><div class="terminal-line info">Environnement local de démonstration — aucune connexion marché.</div><div class="terminal-line info">Tapez <span style="color:#ddd">help</span> pour afficher les commandes.</div><br /></div><form class="terminal-input-row" id="terminalForm"><span class="terminal-prompt">veyl@local:~$</span><input class="terminal-input" id="terminalInput" autocomplete="off" spellcheck="false" placeholder="help" aria-label="Commande terminal" /><button class="button" type="submit">Exécuter</button></form></div><div><div class="panel"><div class="panel-head"><h3>Command reference</h3><span>AVAILABLE</span></div><div class="panel-body command-list"><div class="command-help"><code>help</code><p>Afficher la liste des commandes.</p></div><div class="command-help"><code>status</code><p>Afficher l'état local du prototype.</p></div><div class="command-help"><code>markets</code><p>Afficher les instruments fictifs.</p></div><div class="command-help"><code>watchlist</code><p>Afficher les actifs suivis.</p></div><div class="command-help"><code>scan</code><p>Produire un résumé descriptif de démonstration.</p></div><div class="command-help"><code>about</code><p>Informations sur l'interface VEYL.</p></div><div class="command-help"><code>clear</code><p>Effacer la sortie du terminal.</p></div><div class="command-help"><code>time</code><p>Afficher l'heure locale du navigateur.</p></div></div></div><div class="notice">Le terminal n'exécute pas de commandes système. Les commandes sont limitées à cette interface et ne peuvent pas accéder au système de fichiers.</div></div></div>
+          <div class="footer"><span>Local shell / command simulator</span><span>Restricted execution surface</span></div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 08 — ABOUT
+             ========================================================= -->
+        <section class="page" id="page-about">
+          <div class="page-heading"><div><div class="eyebrow">VEYL / Identity / 08</div><h1>Independent vision.</h1><p>VEYL est un projet d'interface dédié à l'observation des marchés, à la structuration de la recherche et à la documentation des hypothèses quantitatives.</p></div><div class="heading-right"><span class="small-chip">Identity <strong>VEYL</strong></span><span class="small-chip">Edition <strong>2026</strong></span></div></div>
+          <div class="panel" style="padding:clamp(24px,5vw,62px);">
+            <div class="eyebrow">A framework for clear observation</div>
+            <div style="font:italic clamp(38px,7vw,78px)/.98 var(--serif);letter-spacing:-.05em;color:#eee;margin:25px 0 22px;max-width:850px;">Independent vision.<br /><span style="color:#777">Disciplined research.</span></div>
+            <p style="max-width:570px;color:#858585;font-size:12px;line-height:1.9;margin:0;">VEYL explore une approche méthodique de l'information financière : transformer des séries de données en observations lisibles, rendre les hypothèses explicites et conserver une distinction nette entre analyse, incertitude et décision.</p>
+            <div style="height:1px;background:#252525;margin:35px 0 22px;"></div>
+            <div class="grid three"><div><div class="eyebrow">01 / CLARITY</div><p style="color:#bbb;font:italic 20px var(--serif);margin:10px 0;">Clarté</p><p style="color:#707070;font-size:10px;line-height:1.7;margin:0;">Une interface qui privilégie la hiérarchie, la lecture et la traçabilité plutôt que l'accumulation visuelle.</p></div><div><div class="eyebrow">02 / RIGOUR</div><p style="color:#bbb;font:italic 20px var(--serif);margin:10px 0;">Rigueur</p><p style="color:#707070;font-size:10px;line-height:1.7;margin:0;">Des indicateurs replacés dans leur contexte, avec des limites formulées et des tests reproductibles.</p></div><div><div class="eyebrow">03 / INDEPENDENCE</div><p style="color:#bbb;font:italic 20px var(--serif);margin:10px 0;">Indépendance</p><p style="color:#707070;font-size:10px;line-height:1.7;margin:0;">Une démarche d'observation autonome, sans dépendance à un flux ou à une promesse de performance.</p></div></div>
+          </div>
+          <div class="section-title"><h2>Project information</h2><span>ABOUT / DETAILS</span></div>
+          <div class="grid two"><div class="panel"><div class="panel-head"><h3>Project profile</h3><span>VEYL</span></div><div class="detail-list"><div class="detail-row"><span>Nom</span><b>VEYL</b></div><div class="detail-row"><span>Positionnement</span><b>Market intelligence</b></div><div class="detail-row"><span>Interface</span><b>Standalone web</b></div><div class="detail-row"><span>Architecture</span><b>HTML / CSS / JS</b></div><div class="detail-row"><span>Dépendances</span><b>Aucune</b></div><div class="detail-row"><span>Connexion live</span><b>Non configurée</b></div></div></div><div class="panel"><div class="panel-head"><h3>Scope & limits</h3><span>IMPORTANT</span></div><div class="panel-body"><div class="method-item"><b>Ce que contient le prototype</b><p>Navigation, tableaux, visualisations synthétiques, filtres, watchlist de session, notes de recherche et terminal simulé.</p></div><div class="method-item"><b>Ce qu'il ne contient pas</b><p>Pas de prix en direct, de compte utilisateur, de stockage serveur, de moteur de prédiction ou d'exécution d'ordres.</p></div><div class="method-item"><b>Évolution possible</b><p>Une connexion à une source de données documentée, une API côté serveur et une couche de validation indépendante.</p></div></div></div></div>
+          <div class="footer"><span>VEYL © 2026</span><span>Independent vision. Strategic capital.</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ================================================================
+       DATA LAYER — ALL VALUES BELOW ARE ILLUSTRATIVE MOCK DATA.
+       Replace this array with a documented API adapter when required.
+       ================================================================ */
+    const assets = [
+      { id:'BTCUSD', name:'Bitcoin', symbol:'BTC', category:'Crypto', price:67420.00, change:0.84, vol:42, volatility:'Modérée', structure:'Consolidation', observation:'Range court terme', rank:1 },
+      { id:'ETHUSD', name:'Ethereum', symbol:'ETH', category:'Crypto', price:3528.40, change:1.26, vol:51, volatility:'Modérée', structure:'Tendance faible', observation:'Momentum mixte', rank:2 },
+      { id:'SOLUSD', name:'Solana', symbol:'SOL', category:'Crypto', price:148.62, change:-1.18, vol:69, volatility:'Élevée', structure:'Compression', observation:'Amplitude contractée', rank:3 },
+      { id:'BNBUSD', name:'BNB', symbol:'BNB', category:'Crypto', price:586.30, change:0.31, vol:35, volatility:'Faible', structure:'Range', observation:"Zone d’équilibre", rank:4 },
+      { id:'XRPUSD', name:'XRP', symbol:'XRP', category:'Crypto', price:0.6241, change:-0.42, vol:58, volatility:'Modérée', structure:'Indécise', observation:'Pas de direction nette', rank:5 },
+      { id:'EURUSD', name:'Euro / US Dollar', symbol:'EUR/USD', category:'FX', price:1.0842, change:0.12, vol:19, volatility:'Faible', structure:'Consolidation', observation:'Range intraday', rank:6 },
+      { id:'GBPUSD', name:'British Pound / US Dollar', symbol:'GBP/USD', category:'FX', price:1.2718, change:-0.08, vol:24, volatility:'Faible', structure:'Tendance faible', observation:'Momentum limité', rank:7 },
+      { id:'USDJPY', name:'US Dollar / Japanese Yen', symbol:'USD/JPY', category:'FX', price:156.72, change:0.27, vol:31, volatility:'Modérée', structure:'Tendance faible', observation:'Volatilité en hausse', rank:8 }
+    ];
+
+    const feedEntries = [
+      { time:'09:42:18', type:'STRUCTURE', copy:'BTC / USD — <strong>range court terme</strong> dans cet échantillon. Aucune conclusion directionnelle.' },
+      { time:'09:16:03', type:'VOLATILITY', copy:'SOL / USD — amplitude relative classée <strong>élevée</strong> dans le jeu de démonstration.' },
+      { time:'08:54:41', type:'CORRELATION', copy:'BTC / ETH — co-mouvement fictif utilisé pour illustrer une lecture multi-actifs.' },
+      { time:'08:30:12', type:'SYSTEM', copy:'Workspace initialisé. <strong>Mode local</strong> et données de démonstration chargées.' }
+    ];
+
+    const articles = {
+      structure: {
+        index:'SELECTED RESEARCH / 001', title:'La structure avant le signal.',
+        html:`<p>Un indicateur technique transforme une série de données en une représentation simplifiée. Il ne remplace ni l\'observation du contexte ni la formulation d\'une hypothèse testable.</p><h4>01 — Décrire le régime</h4><p>Avant d\'interpréter un croisement de moyennes mobiles ou une divergence de momentum, il est utile de qualifier le régime observé. Un marché directionnel, un marché en range et une phase de transition ne produisent pas les mêmes propriétés statistiques.</p><blockquote>Un même signal peut avoir des significations différentes selon le régime dans lequel il apparaît.</blockquote><h4>02 — Définir l\'invalidation</h4><p>Une lecture robuste doit préciser ce qui la rendrait fausse. Cette étape permet de distinguer une analyse falsifiable d\'un récit construit après l\'évolution du prix.</p>`
+      },
+      volatility: {
+        index:'SELECTED RESEARCH / 002', title:'La volatilité est un régime.',
+        html:`<p>La volatilité décrit la dispersion des variations, pas leur direction. Une hausse de volatilité peut accompagner une accélération haussière, une baisse rapide ou une succession de mouvements contradictoires.</p><h4>01 — Choisir une mesure</h4><p>Écart-type des rendements, ATR et amplitude relative ne décrivent pas exactement le même phénomène. La mesure doit correspondre à la question étudiée et à la fréquence de la série.</p><blockquote>Mesurer l'amplitude ne revient pas à prévoir le sens du prochain mouvement.</blockquote><h4>02 — Comparer des fenêtres cohérentes</h4><p>Une valeur brute devient plus informative lorsqu'elle est replacée dans sa distribution historique. La comparaison doit conserver une fréquence et une méthode identiques.</p>`
+      },
+      signals: {
+        index:'SELECTED RESEARCH / 003', title:"Mesurer la qualité d’un signal.",
+        html:`<p>La qualité d'un signal ne se résume pas à sa lisibilité graphique. Elle suppose une définition préalable, un échantillon adapté et une évaluation indépendante de la période utilisée pour le concevoir.</p><h4>01 — Éviter la sélection rétrospective</h4><p>Modifier les paramètres jusqu'à obtenir une courbe convaincante crée un risque de surajustement. Les paramètres doivent être documentés avant la phase de test finale.</p><blockquote>Un résultat séduisant n'est pas nécessairement un résultat robuste.</blockquote><h4>02 — Examiner les cas défavorables</h4><p>Les périodes de sous-performance, les faux positifs et les changements de régime font partie intégrante de l'évaluation.</p>`
+      },
+      data: {
+        index:'SELECTED RESEARCH / 004', title:'La donnée est le premier risque.',
+        html:`<p>Une série de prix peut contenir des périodes manquantes, des doublons, des changements de format ou des horodatages incohérents. Ces défauts peuvent créer des indicateurs artificiellement propres ou des résultats non reproductibles.</p><h4>01 — Auditer avant de calculer</h4><p>Contrôler le schéma, la fréquence, les valeurs nulles, les doublons et l'ordre temporel avant tout calcul. Documenter les corrections plutôt que les masquer.</p><blockquote>Une conclusion précise construite sur une donnée défectueuse reste une conclusion défectueuse.</blockquote><h4>02 — Préserver la traçabilité</h4><p>Chaque résultat devrait pouvoir être relié à une version de données, un ensemble de paramètres et un script de calcul identifiables.</p>`
+      }
+    };
+
+    let watchlist = new Set(['BTCUSD','ETHUSD']);
+    let selectedAsset = 'BTCUSD';
+    let currentPeriod = '1D';
+    let toastTimer = null;
+
+    const $ = (selector, root=document) => root.querySelector(selector);
+    const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+    const money = (value, asset) => {
+      const digits = asset.id === 'XRPUSD' ? 4 : (asset.category === 'FX' ? 4 : 2);
+      return (asset.category === 'FX' ? '' : '$') + Number(value).toLocaleString('en-US', { minimumFractionDigits:digits, maximumFractionDigits:digits });
+    };
+    const signed = value => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
+    const getAsset = id => assets.find(asset => asset.id === id);
+
+    function notify(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function goTo(page) {
+      const target = document.getElementById(`page-${page}`);
+      if (!target) return;
+      $$('.page').forEach(section => section.classList.toggle('active', section === target));
+      $$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+      $('#sidebar').classList.remove('open');
+      window.scrollTo({ top:0, behavior:'smooth' });
+      if (page === 'markets') renderMarkets();
+      if (page === 'watchlist') renderWatchlist();
+      if (page === 'overview') drawChart();
+    }
+
+    function assetRow(asset, includeWatch=true) {
+      const changeClass = asset.change >= 0 ? 'positive' : 'negative';
+      return `<tr>
+        <td><div class="asset-cell"><div class="asset-badge">${asset.symbol.slice(0,2)}</div><div><div class="asset-name">${asset.name}</div><div class="asset-sub">${asset.symbol} · ${asset.category}</div></div></div></td>
+        <td>${money(asset.price, asset)}</td><td class="${changeClass}">${signed(asset.change)}</td>
+        <td>${asset.volatility}</td><td>${asset.structure}</td>
+        ${includeWatch ? `<td><button class="watch-star ${watchlist.has(asset.id) ? 'saved' : ''}" data-watch="${asset.id}" aria-label="${watchlist.has(asset.id) ? 'Retirer de' : 'Ajouter à'} la watchlist">${watchlist.has(asset.id) ? '★' : '☆'}</button></td>` : `<td><button class="table-action" data-remove="${asset.id}">Retirer</button></td>`}
+      </tr>`;
+    }
+
+    function bindWatchButtons(root=document) {
+      $$('[data-watch]', root).forEach(button => {
+        button.addEventListener('click', () => toggleWatch(button.dataset.watch));
+      });
+    }
+
+    function toggleWatch(id) {
+      if (watchlist.has(id)) {
+        watchlist.delete(id);
+        notify(`${getAsset(id).symbol} retiré de la watchlist.`);
+      } else {
+        watchlist.add(id);
+        notify(`${getAsset(id).symbol} ajouté à la watchlist.`);
+      }
+      updateWatchCount();
+      renderOverviewTable();
+      renderMarkets();
+      renderWatchlist();
+      updateSelectedWatchButton();
+    }
+
+    function updateWatchCount() {
+      const count = String(watchlist.size).padStart(2,'0');
+      $('#watchCount').textContent = count;
+      $('#watchTotal').textContent = count;
+    }
+
+    function renderOverviewTable() {
+      $('#overviewRows').innerHTML = assets.slice(0,6).map(asset => assetRow(asset)).join('');
+      bindWatchButtons($('#overviewRows'));
+    }
+
+    function renderMarkets() {
+      const query = ($('#marketSearch')?.value || '').trim().toLowerCase();
+      const category = $('#marketClass')?.value || 'all';
+      const sort = $('#marketSort')?.value || 'rank';
+      let rows = assets.filter(a => (category === 'all' || a.category === category) && `${a.name} ${a.symbol} ${a.id}`.toLowerCase().includes(query));
+      if (sort === 'change') rows.sort((a,b) => b.change - a.change);
+      else if (sort === 'vol') rows.sort((a,b) => b.vol - a.vol);
+      else if (sort === 'name') rows.sort((a,b) => a.name.localeCompare(b.name));
+      else rows.sort((a,b) => a.rank - b.rank);
+      $('#marketRows').innerHTML = rows.length ? rows.map(asset => assetRow(asset)).join('') : '<tr><td colspan="6"><div class="empty-state">Aucun instrument ne correspond à cette recherche.</div></td></tr>';
+      $('#marketResultCount').textContent = `${String(rows.length).padStart(2,'0')} instrument${rows.length > 1 ? 's' : ''}`;
+      bindWatchButtons($('#marketRows'));
+      updateSelectedPanel();
+    }
+
+    function renderWatchlist() {
+      const rows = assets.filter(asset => watchlist.has(asset.id));
+      $('#watchRows').innerHTML = rows.map(asset => assetRow(asset, false)).join('');
+      $('#watchEmpty').style.display = rows.length ? 'none' : 'block';
+      $$('[data-remove]', $('#watchRows')).forEach(button => button.addEventListener('click', () => toggleWatch(button.dataset.remove)));
+      updateWatchCount();
+    }
+
+    function updateSelectedPanel() {
+      const asset = getAsset(selectedAsset) || assets[0];
+      $('#selectedTicker').textContent = asset.id;
+      $('#selectedName').textContent = `${asset.symbol} / ${asset.category}`;
+      $('#selectedPrice').textContent = money(asset.price, asset);
+      $('#selectedChange').textContent = `${signed(asset.change)} · variation fictive`;
+      $('#selectedChange').className = `summary-change ${asset.change >= 0 ? 'positive' : 'negative'}`;
+      $('#selectedClass').textContent = asset.category;
+      $('#selectedVol').textContent = asset.volatility;
+      $('#selectedStructure').textContent = asset.structure;
+      $('#selectedObservation').textContent = asset.observation;
+      updateSelectedWatchButton();
+    }
+
+    function updateSelectedWatchButton() {
+      const button = $('#selectedWatch');
+      if (!button) return;
+      button.textContent = watchlist.has(selectedAsset) ? 'Retirer de la watchlist' : 'Ajouter à la watchlist';
+    }
+
+    function renderFeed() {
+      $('#activityFeed').innerHTML = feedEntries.map(item => `<div class="feed-item"><div class="feed-time">${item.time}</div><div><div class="feed-type">${item.type}</div><div class="feed-copy">${item.copy}</div></div></div>`).join('');
+      $('#feedCount').textContent = `${String(feedEntries.length).padStart(2,'0')} ENTRÉES`;
+    }
+
+    /* Lightweight canvas chart: synthetic series only. */
+    function pseudoSeries(count, seed, amplitude=1) {
+      let value = seed;
+      const output = [];
+      for (let i=0; i<count; i++) {
+        const wave = Math.sin(i * .19) * .34 + Math.sin(i * .047) * .48;
+        const noise = Math.sin(i * 12.9898) * .18;
+        value += (wave + noise) * amplitude;
+        output.push(value);
+      }
+      return output;
+    }
+
+    function drawChart() {
+      const canvas = $('#mainChart');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 5 || rect.height < 5) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0,0,w,h);
+      const periods = { '1D':72, '1W':96, '1M':120, '3M':150 };
+      const series = pseudoSeries(periods[currentPeriod], 32, currentPeriod === '1D' ? .29 : .4);
+      const min = Math.min(...series) - 1.5, max = Math.max(...series) + 1.5;
+      const left = 5, right = 42, top = 9, bottom = 23;
+      const plotW = w-left-right, plotH = h-top-bottom;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#202020';
+      for (let i=0;i<5;i++) {
+        const y = top + (plotH/4)*i;
+        ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-right,y); ctx.stroke();
+        const label = (max - ((max-min)/4)*i).toFixed(1);
+        ctx.fillStyle = '#575757'; ctx.font = '9px monospace'; ctx.textAlign = 'right'; ctx.fillText(label, w-4, y+3);
+      }
+      const xAt = i => left + (i/(series.length-1))*plotW;
+      const yAt = v => top + ((max-v)/(max-min))*plotH;
+      ctx.beginPath();
+      series.forEach((v,i) => { if (!i) ctx.moveTo(xAt(i),yAt(v)); else ctx.lineTo(xAt(i),yAt(v)); });
+      ctx.strokeStyle = '#d5d5d5'; ctx.lineWidth = 1.5; ctx.stroke();
+      const lastX = xAt(series.length-1), lastY = yAt(series[series.length-1]);
+      ctx.beginPath(); ctx.arc(lastX,lastY,3,0,Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.setLineDash([3,4]); ctx.strokeStyle = '#424242'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(w-right,lastY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#656565'; ctx.textAlign = 'left'; ctx.font = '9px monospace';
+      ctx.fillText(currentPeriod === '1D' ? '00:00' : currentPeriod === '1W' ? 'J-7' : currentPeriod === '1M' ? 'J-30' : 'J-90', left, h-5);
+      ctx.textAlign = 'right'; ctx.fillText('MAINTENANT', w-right, h-5);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      $('#clock').textContent = now.toLocaleTimeString('fr-FR', { hour12:false });
+      $('#dateLabel').textContent = now.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      $('#statUpdated').textContent = now.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', hour12:false });
+    }
+
+    function refreshInterface() {
+      // Small display-only drift. It does not retrieve real market data.
+      assets.forEach(asset => {
+        const drift = (Math.sin(Date.now()/90000 + asset.rank) * .025);
+        asset.change = Math.max(-4, Math.min(4, asset.change + drift));
+      });
+      renderOverviewTable(); renderMarkets(); renderWatchlist(); renderFeed(); updateTimestamp();
+      drawChart();
+      $('#statBias').textContent = 'Neutre';
+      notify('Interface actualisée — données toujours fictives.');
+    }
+
+    function renderArticle(key) {
+      const article = articles[key];
+      if (!article) return;
+      $('#articleMain .eyebrow').textContent = article.index;
+      $('#articleTitle').textContent = article.title;
+      $('#articleBody').innerHTML = article.html;
+      $('#articleMain').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    /* Terminal interpreter — intentionally limited to fixed local commands. */
+    function terminalWrite(text, kind='info') {
+      const output = $('#terminalOutput');
+      const line = document.createElement('div');
+      line.className = `terminal-line ${kind}`;
+      line.textContent = text;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function runCommand(raw) {
+      const command = raw.trim().toLowerCase();
+      if (!command) return;
+      terminalWrite(`veyl@local:~$ ${raw}`, 'command');
+      switch (command) {
+        case 'help':
+          terminalWrite('Commandes disponibles : help, status, markets, watchlist, scan, about, clear, time');
+          break;
+        case 'status':
+          terminalWrite('SYSTEM     : OPERATIONAL (LOCAL DEMO)');
+          terminalWrite('DATA       : MOCK DATASET / NO EXTERNAL FEED');
+          terminalWrite(`WATCHLIST  : ${watchlist.size} INSTRUMENT(S)`);
+          terminalWrite('EXECUTION  : DISABLED');
+          break;
+        case 'markets':
+          assets.forEach(a => terminalWrite(`${a.id.padEnd(8)} ${money(a.price,a).padEnd(14)} ${signed(a.change).padStart(8)}  ${a.structure}`));
+          break;
+        case 'watchlist':
+          if (!watchlist.size) terminalWrite('La watchlist est vide.');
+          else [...watchlist].forEach(id => { const a=getAsset(id); if(a) terminalWrite(`${a.id} — ${a.name}`); });
+          break;
+        case 'scan':
+          terminalWrite('SCAN / DEMO — aucune donnée de marché interrogée.');
+          terminalWrite('BTCUSD : structure illustrative = consolidation.');
+          terminalWrite('EURUSD : structure illustrative = consolidation.');
+          terminalWrite('CONCLUSION : données insuffisantes pour une lecture exploitable.');
+          break;
+        case 'about':
+          terminalWrite('VEYL / Independent market intelligence / Prototype 1.0.0');
+          terminalWrite('Interface locale sans dépendance externe.');
+          break;
+        case 'time':
+          terminalWrite(new Date().toString());
+          break;
+        case 'clear':
+          $('#terminalOutput').innerHTML = '';
+          break;
+        default:
+          terminalWrite(`Commande inconnue : ${raw}. Tapez help.`, 'error');
+      }
+      const output = $('#terminalOutput');
+      output.scrollTop = output.scrollHeight;
+    }
+
+    /* ================================================================
+       EVENT BINDINGS
+       ================================================================ */
+    $$('.nav-item').forEach(item => item.addEventListener('click', () => goTo(item.dataset.page)));
+    $$('[data-goto]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.goto)));
+    $('#aboutTop').addEventListener('click', () => goTo('about'));
+    $('#mobileMenu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+    $('#refreshAll').addEventListener('click', refreshInterface);
+    $('#marketSearch').addEventListener('input', renderMarkets);
+    $('#marketClass').addEventListener('change', renderMarkets);
+    $('#marketSort').addEventListener('change', renderMarkets);
+    $('#selectedWatch').addEventListener('click', () => toggleWatch(selectedAsset));
+    $('#clearWatch').addEventListener('click', () => {
+      if (!watchlist.size) return notify('La watchlist est déjà vide.');
+      watchlist.clear(); renderWatchlist(); renderOverviewTable(); renderMarkets(); updateSelectedWatchButton();
+      notify('Watchlist vidée.');
+    });
+    $('#terminalForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = $('#terminalInput');
+      runCommand(input.value);
+      input.value = '';
+    });
+    $$('[data-period]').forEach(button => button.addEventListener('click', () => {
+      currentPeriod = button.dataset.period;
+      $$('[data-period]').forEach(item => item.classList.toggle('active', item === button));
+      $('#chartRange').textContent = `PÉRIODE : ${currentPeriod}`;
+      drawChart();
+    }));
+    $$('[data-article]').forEach(button => button.addEventListener('click', () => renderArticle(button.dataset.article)));
+
+    // Selecting a market row updates the detail panel without leaving the page.
+    $('#marketRows').addEventListener('click', event => {
+      const row = event.target.closest('tr');
+      if (!row || event.target.closest('button')) return;
+      const index = [...row.parentElement.children].indexOf(row);
+      const query = ($('#marketSearch').value || '').trim().toLowerCase();
+      const category = $('#marketClass').value;
+      let rows = assets.filter(a => (category === 'all' || a.category === category) && `${a.name} ${a.symbol} ${a.id}`.toLowerCase().includes(query));
+      const sort = $('#marketSort').value;
+      if (sort === 'change') rows.sort((a,b) => b.change-a.change);
+      else if (sort === 'vol') rows.sort((a,b) => b.vol-a.vol);
+      else if (sort === 'name') rows.sort((a,b) => a.name.localeCompare(b.name));
+      else rows.sort((a,b) => a.rank-b.rank);
+      if (rows[index]) { selectedAsset = rows[index].id; updateSelectedPanel(); }
+    });
+
+    window.addEventListener('resize', () => drawChart());
+    document.addEventListener('click', event => {
+      const insideSidebar = event.target.closest('#sidebar');
+      const menuButton = event.target.closest('#mobileMenu');
+      if (!insideSidebar && !menuButton && window.innerWidth <= 820) $('#sidebar').classList.remove('open');
+    });
+
+    /* INITIAL RENDER */
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateTimestamp();
+    updateWatchCount();
+    renderOverviewTable();
+    renderMarkets();
+    renderWatchlist();
+    renderFeed();
+    drawChart();
+    window.addEventListener('load', drawChart);
+  </script>
+</body>
+</html>
